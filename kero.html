@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kero - Productivity Workspace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Apple-inspired Design System with Enhanced Dark Mode */
+        :root {
+            /* Light Theme */
+            --primary-blue: #007AFF;
+            --primary-gray: #86868B;
+            --light-gray: #F2F2F7;
+            --medium-gray: #E5E5EA;
+            --dark-gray: #1C1C1E;
+            --text-primary: #000000;
+            --text-secondary: #3C3C43;
+            --text-tertiary: #8E8E93;
+            --background: #FFFFFF;
+            --card-background: #FFFFFF;
+            --border-color: #E5E5EA;
+            --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-hover: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+            --success: #34C759;
+            --warning: #FF9500;
+            --danger: #FF3B30;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --calendar-event-bg: rgba(0, 122, 255, 0.2);
+            --calendar-event-border: rgba(0, 122, 255, 0.5);
+            --calendar-today-bg: rgba(0, 122, 255, 0.1);
+            --calendar-today-border: #007AFF;
+            --todo-bg: rgba(52, 199, 89, 0.1);
+            --todo-border: rgba(52, 199, 89, 0.3);
+            --todo-complete-bg: rgba(52, 199, 89, 0.2);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --primary-blue: #0A84FF;
+            --primary-gray: #98989D;
+            --light-gray: #2C2C2E;
+            --medium-gray: #48484A;
+            --dark-gray: #F2F2F7;
+            --text-primary: #F2F2F7;
+            --text-secondary: #D1D1D6;
+            --text-tertiary: #8E8E93;
+            --background: #000000;
+            --card-background: #1C1C1E;
+            --border-color: #38383A;
+            --shadow: 0 1px 3px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.6);
+            --shadow-hover: 0 14px 28px rgba(0,0,0,0.7), 0 10px 10px rgba(0,0,0,0.8);
+            --glass-bg: rgba(44, 44, 46, 0.7);
+            --glass-border: rgba(84, 84, 86, 0.5);
+            --calendar-event-bg: rgba(10, 132, 255, 0.3);
+            --calendar-event-border: rgba(10, 132, 255, 0.7);
+            --calendar-today-bg: rgba(10, 132, 255, 0.2);
+            --calendar-today-border: #0A84FF;
+            --todo-bg: rgba(52, 199, 89, 0.2);
+            --todo-border: rgba(52, 199, 89, 0.4);
+            --todo-complete-bg: rgba(52, 199, 89, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Enhanced Layout System */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--background) 0%, var(--light-gray) 100%);
+        }
+
+        /* Enhanced Sidebar - Now Collapsible by Default */
+        .sidebar {
+            width: 60px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .sidebar.expanded {
+            width: 260px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 0.75rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: padding 0.3s ease;
+        }
+
+        .sidebar.expanded .sidebar-header {
+            padding: 2rem 1.5rem;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-gray));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            letter-spacing: -1px;
+            transition: font-size 0.3s ease;
+        }
+
+        .sidebar.expanded .logo {
+            font-size: 1.8rem;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 24px;
+            height: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 3px;
+            background: var(--primary-blue);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.expanded .hamburger {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar.expanded .nav-menu {
+            align-items: flex-start;
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 0.25rem 0.75rem;
+            width: 40px;
+            justify-content: center;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .sidebar.expanded .nav-item {
+            width: auto;
+            padding: 1rem 1.5rem;
+            justify-content: flex-start;
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .nav-item i {
+            margin-right: 0;
+            width: 20px;
+            text-align: center;
+            transition: margin-right 0.3s ease;
+        }
+
+        .sidebar.expanded .nav-item i {
+            margin-right: 0.75rem;
+        }
+
+        .nav-item span {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.expanded .nav-item span {
+            display: inline;
+            opacity: 1;
+        }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: center;
+            transition: padding 0.3s ease;
+        }
+
+        .sidebar.expanded .sidebar-footer {
+            padding: 1rem 1.5rem;
+            justify-content: flex-start;
+        }
+
+        /* Enhanced Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Enhanced Top Navigation */
+        .top-nav {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 50;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .top-nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-gray));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .user-profile:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Enhanced Content Area */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: transparent;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enhanced Typography */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Enhanced Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover::before {
+            transform: translateX(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), #0051D5);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: var(--text-primary);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-gray);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #2DA344);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #D70015);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+        .btn-ghost:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* Enhanced Cards */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-gray));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-gray));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-tertiary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* To-Do List Styles */
+        .todo-container {
+            margin-top: 1.5rem;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .todo-progress {
+            width: 100%;
+            height: 8px;
+            background: var(--medium-gray);
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .todo-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), #2DA344);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .todo-progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+        }
+
+        .todo-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            background: var(--todo-bg);
+            border: 1px solid var(--todo-border);
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            background: var(--todo-complete-bg);
+            transform: translateY(-2px);
+        }
+
+        .todo-item.completed {
+            background: var(--todo-complete-bg);
+            opacity: 0.7;
+        }
+
+        .todo-item.completed .todo-content {
+            text-decoration: line-through;
+            color: var(--text-tertiary);
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--success);
+            margin-right: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .todo-checkbox.checked {
+            background: var(--success);
+        }
+
+        .todo-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .todo-meta {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .todo-actions button {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-actions button:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--text-primary);
+        }
+
+        .todo-form {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light-gray);
+            border-radius: 10px;
+            display: none;
+        }
+
+        .todo-form.active {
+            display: block;
+        }
+
+        .todo-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .todo-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .todo-form-group input,
+        .todo-form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--card-background);
+            color: var(--text-primary);
+        }
+
+        .todo-form-group input:focus,
+        .todo-form-group textarea:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        /* Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .workspace-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .workspace-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-gray));
+        }
+
+        .workspace-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .workspace-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .workspace-badge {
+            background: var(--light-gray);
+            color: var(--text-tertiary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .workspace-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .workspace-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-tertiary);
+        }
+
+        .workspace-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .workspace-actions button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        /* Enhanced Editor */
+        .editor-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        .editor-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            background: var(--light-gray);
+            padding: 1rem;
+            border-radius: 15px;
+        }
+
+        .editor-tool {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+        }
+
+        .editor-tool:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .editor-tool.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .editor-content {
+            min-height: 500px;
+            padding: 1.5rem;
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--card-background);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        .editor-content:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        /* Link styles */
+        .editor-content a {
+            color: var(--primary-blue);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .editor-content a:hover {
+            color: #0051D5;
+        }
+
+        /* Table Resizing Styles */
+        .resizable-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        .resize-handle {
+            position: absolute;
+            right: -5px;
+            top: 0;
+            width: 10px;
+            height: 100%;
+            cursor: col-resize;
+            z-index: 10;
+            background: transparent;
+        }
+
+        .resize-handle:hover {
+            background: var(--primary-blue);
+            opacity: 0.3;
+        }
+
+        /* Enhanced Image Styles */
+        .image-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 1rem 0;
+            cursor: move;
+        }
+
+        .image-wrapper:hover .image-toolbar {
+            opacity: 1;
+        }
+
+        .image-wrapper:hover .image-boundary {
+            opacity: 1;
+        }
+
+        .image-boundary {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed var(--primary-blue);
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .resize-corner {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-blue);
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: nwse-resize;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .resize-corner.tl {
+            top: -6px;
+            left: -6px;
+            cursor: nw-resize;
+        }
+
+        .resize-corner.tr {
+            top: -6px;
+            right: -6px;
+            cursor: ne-resize;
+        }
+
+        .resize-corner.bl {
+            bottom: -6px;
+            left: -6px;
+            cursor: sw-resize;
+        }
+
+        .resize-corner.br {
+            bottom: -6px;
+            right: -6px;
+            cursor: se-resize;
+        }
+
+        .image-wrapper:hover .resize-corner {
+            opacity: 1;
+        }
+
+        .image-toolbar {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 10px;
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+
+        .image-tool {
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .image-tool:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        /* Image Controls Modal */
+        .image-controls-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-controls-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 1rem auto;
+            display: block;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .slider-container {
+            margin: 1rem 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--medium-gray);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 122, 255, 0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Enhanced Calendar */
+        .calendar-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: var(--glass-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .calendar-day {
+            background: var(--card-background);
+            padding: 1rem;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: var(--light-gray);
+            transform: scale(1.02);
+        }
+
+        .calendar-day.has-event {
+            background: var(--calendar-event-bg);
+            border-left: 3px solid var(--calendar-event-border);
+        }
+
+        .calendar-day.today {
+            background: var(--calendar-today-bg);
+            border: 2px solid var(--calendar-today-border);
+            font-weight: 600;
+        }
+
+        .calendar-day.other-month {
+            color: var(--text-tertiary);
+            background: var(--light-gray);
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .calendar-day-events {
+            font-size: 0.8rem;
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        .calendar-weekday {
+            background: var(--medium-gray);
+            padding: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        /* Calendar Day Events Modal */
+        .calendar-day-events-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-day-events-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+            animation: slideUp 0.3s ease;
+        }
+
+        .calendar-day-events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-day-events-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .calendar-event-item {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            background: var(--light-gray);
+            border-left: 3px solid var(--primary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .calendar-event-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-event-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .calendar-event-time {
+            font-size: 0.9rem;
+            color: var(--text-tertiary);
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-event-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Event Notification */
+        .event-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+            max-width: 350px;
+            transform: translateY(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 3000;
+        }
+
+        .event-notification.show {
+            transform: translateY(0);
+        }
+
+        .event-notification-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .event-notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-gray));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .event-notification-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .event-notification-message {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .event-notification-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Search */
+        .search-container {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: var(--text-primary);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+        }
+
+        .search-results-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 15px;
+            margin-top: 0.5rem;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .search-results-dropdown.show {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-result-item:hover {
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .search-result-type {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Enhanced Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-hover);
+            border: 1px solid var(--glass-border);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, -40%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--glass-border);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Settings */
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-description {
+            flex: 1;
+        }
+
+        .setting-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .setting-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-tertiary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--medium-gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary-blue);
+            box-shadow: 0 0 10px rgba(0, 122, 255, 0.3);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        /* Enhanced Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: var(--shadow-hover);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success), #2DA344);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #D70015);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, var(--primary-blue), #0051D5);
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                transform: translateX(-100%);
+                z-index: 1500;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-grid {
+                font-size: 0.8rem;
+            }
+
+            .calendar-day {
+                min-height: 80px;
+                padding: 0.5rem;
+            }
+
+            .editor-toolbar {
+                overflow-x: auto;
+                padding: 0.75rem;
+            }
+
+            .notification {
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+
+            .event-notification {
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--light-gray);
+            border-top: 3px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-gray));
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-hover);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header" onclick="navigateToPage('dashboard')">
+                <div class="hamburger" onclick="toggleSidebar(event)">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="#" class="logo">Kero</a>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="workspaces">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Workspaces</span>
+                </a>
+                <a href="#" class="nav-item" data-page="editor">
+                    <i class="fas fa-pen-fancy"></i>
+                    <span>Editor</span>
+                </a>
+                <a href="#" class="nav-item" data-page="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </a>
+                <a href="#" class="nav-item" data-page="search">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="showProfileModal()">JD</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <div class="top-nav">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="top-nav-actions">
+                    <div class="search-container">
+                        <span class="search-icon"><i class="fas fa-search"></i></span>
+                        <input type="text" class="search-input" placeholder="Quick search..." onkeyup="performQuickSearch(this.value)" onfocus="showSearchDropdown()" onblur="hideSearchDropdown()">
+                        <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+                    </div>
+                    <div class="user-profile" onclick="showProfileModal()">JD</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div class="page-section active" id="dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="workspaceCount">0</div>
+                            <div class="stat-label">Workspaces</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="documentCount">0</div>
+                            <div class="stat-label">Documents</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="taskCount">0</div>
+                            <div class="stat-label">Tasks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="eventCount">0</div>
+                            <div class="stat-label">Events</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-history" style="margin-right: 0.5rem;"></i> Recent Activity</h3>
+                        <div id="recentActivity">
+                            <p>No recent activity. Start by creating a workspace!</p>
+                        </div>
+                    </div>
+
+                    <!-- To-Do List Section -->
+                    <div class="card">
+                        <div class="todo-header">
+                            <h3><i class="fas fa-tasks" style="margin-right: 0.5rem;"></i> To-Do List</h3>
+                            <button class="btn btn-primary" onclick="toggleTodoForm()">
+                                <i class="fas fa-plus"></i> Add Task
+                            </button>
+                        </div>
+                        
+                        <div class="todo-progress">
+                            <div class="todo-progress-bar" id="todoProgressBar" style="width: 0%"></div>
+                        </div>
+                        <div class="todo-progress-text" id="todoProgressText">0% complete (0/0 tasks)</div>
+                        
+                        <div class="todo-list" id="todoList">
+                            <p style="text-align: center; color: var(--text-tertiary); padding: 1rem;">No tasks yet. Add your first task!</p>
+                        </div>
+                        
+                        <div class="todo-form" id="todoForm">
+                            <div class="todo-form-group">
+                                <label for="todoTitle">Task Title</label>
+                                <input type="text" id="todoTitle" placeholder="Enter task title" required>
+                            </div>
+                            <div class="todo-form-group">
+                                <label for="todoDate">Date</label>
+                                <input type="date" id="todoDate">
+                            </div>
+                            <div class="todo-form-group">
+                                <label for="todoTime">Time</label>
+                                <input type="time" id="todoTime">
+                            </div>
+                            <div class="todo-form-group">
+                                <label for="todoDescription">Description (Optional)</label>
+                                <textarea id="todoDescription" rows="2" placeholder="Enter task description"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="toggleTodoForm()">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="addTodo()">Add Task</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-bolt" style="margin-right: 0.5rem;"></i> Quick Actions</h3>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="showCreateWorkspaceModal()">
+                                <i class="fas fa-plus"></i> New Workspace
+                            </button>
+                            <button class="btn btn-secondary" onclick="navigateToPage('editor')">
+                                <i class="fas fa-pen"></i> Create Document
+                            </button>
+                            <button class="btn btn-secondary" onclick="navigateToPage('calendar')">
+                                <i class="fas fa-calendar-plus"></i> Add Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspaces Page -->
+                <div class="page-section" id="workspaces">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2><i class="fas fa-folder-open" style="margin-right: 0.5rem;"></i> Workspaces</h2>
+                        <button class="btn btn-primary" onclick="showCreateWorkspaceModal()">
+                            <i class="fas fa-plus"></i> New Workspace
+                        </button>
+                    </div>
+                    
+                    <div class="workspace-grid" id="workspaceGrid">
+                        <!-- Workspaces will be dynamically loaded here -->
+                    </div>
+                </div>
+
+                <!-- Editor Page -->
+                <div class="page-section" id="editor">
+                    <div class="editor-container">
+                        <div class="editor-toolbar">
+                            <button class="editor-tool" onclick="formatText('bold')" title="Bold">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('italic')" title="Italic">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('underline')" title="Underline">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('strikeThrough')" title="Strikethrough">
+                                <i class="fas fa-strikethrough"></i>
+                            </button>
+                            <div style="width: 1px; height: 30px; background: var(--glass-border); margin: 0 0.5rem;"></div>
+                            <button class="editor-tool" onclick="formatText('justifyLeft')" title="Align Left">
+                                <i class="fas fa-align-left"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('justifyCenter')" title="Align Center">
+                                <i class="fas fa-align-center"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('justifyRight')" title="Align Right">
+                                <i class="fas fa-align-right"></i>
+                            </button>
+                            <div style="width: 1px; height: 30px; background: var(--glass-border); margin: 0 0.5rem;"></div>
+                            <button class="editor-tool" onclick="formatText('insertUnorderedList')" title="Bullet List">
+                                <i class="fas fa-list-ul"></i>
+                            </button>
+                            <button class="editor-tool" onclick="formatText('insertOrderedList')" title="Numbered List">
+                                <i class="fas fa-list-ol"></i>
+                            </button>
+                            <div style="width: 1px; height: 30px; background: var(--glass-border); margin: 0 0.5rem;"></div>
+                            <button class="editor-tool" onclick="insertLink()" title="Insert Link">
+                                <i class="fas fa-link"></i>
+                            </button>
+                            <button class="editor-tool" onclick="insertImage()" title="Insert Image">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <button class="editor-tool" onclick="insertTable()" title="Insert Table">
+                                <i class="fas fa-table"></i>
+                            </button>
+                            <div style="width: 1px; height: 30px; background: var(--glass-border); margin: 0 0.5rem;"></div>
+                            <button class="editor-tool" onclick="saveDocument()" title="Save Document">
+                                <i class="fas fa-save"></i>
+                            </button>
+                            <button class="editor-tool" onclick="clearEditor()" title="Clear">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="editor-content" 
+                             contenteditable="true" 
+                             id="editorContent"
+                             placeholder="Start writing your document..."
+                             oninput="autoSave()">
+                            Welcome to the Kero Editor! Start typing to create your document. Your work will be automatically saved as you type.
+                        </div>
+                        
+                        <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="color: var(--text-tertiary); font-size: 0.9rem;" id="saveStatus">
+                                <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem;"></i> Document auto-saved
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary" onclick="newDocument()">
+                                    <i class="fas fa-file"></i> New Document
+                                </button>
+                                <button class="btn btn-primary" onclick="saveDocument()">
+                                    <i class="fas fa-save"></i> Save Document
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar Page -->
+                <div class="page-section" id="calendar">
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <h2><i class="fas fa-calendar-alt" style="margin-right: 0.5rem;"></i> Calendar</h2>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <button class="btn btn-secondary" onclick="previousMonth()">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <span id="currentMonth" style="font-weight: 600; min-width: 150px; text-align: center;"></span>
+                                <button class="btn btn-secondary" onclick="nextMonth()">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <button class="btn btn-primary" onclick="showCreateEventModal()">
+                                    <i class="fas fa-plus"></i> Event
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="calendar-grid" id="calendarGrid">
+                            <!-- Calendar will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Page -->
+                <div class="page-section" id="search">
+                    <div class="card">
+                        <h2><i class="fas fa-search" style="margin-right: 0.5rem;"></i> Search</h2>
+                        <div class="search-container" style="max-width: 100%; margin-bottom: 2rem;">
+                            <span class="search-icon"><i class="fas fa-search"></i></span>
+                            <input type="text" class="search-input" placeholder="Search across all workspaces, documents, and content..." 
+                                   onkeyup="performSearch(this.value)" id="searchInput">
+                        </div>
+                        
+                        <div id="searchResults">
+                            <p>Enter a search term to find content across your workspaces.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page-section" id="settings">
+                    <div class="card">
+                        <h2><i class="fas fa-cog" style="margin-right: 0.5rem;"></i> Settings</h2>
+                        
+                        <div class="settings-section">
+                            <h3><i class="fas fa-palette" style="margin-right: 0.5rem;"></i> Appearance</h3>
+                            <div class="setting-item">
+                                <div class="setting-description">
+                                    <div class="setting-title">Dark Mode</div>
+                                    <div class="setting-subtitle">Enable dark theme for better night viewing</div>
+                                </div>
+                                <div class="toggle-switch" id="darkModeToggle" onclick="toggleDarkMode()"></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3><i class="fas fa-bell" style="margin-right: 0.5rem;"></i> Notifications</h3>
+                            <div class="setting-item">
+                                <div class="setting-description">
+                                    <div class="setting-title">Email Notifications</div>
+                                    <div class="setting-subtitle">Receive email updates about your workspaces</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-description">
+                                    <div class="setting-title">Push Notifications</div>
+                                    <div class="setting-subtitle">Get push notifications for important updates</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-description">
+                                    <div class="setting-title">Event Reminders</div>
+                                    <div class="setting-subtitle">Get notified when your events are starting</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3><i class="fas fa-database" style="margin-right: 0.5rem;"></i> Data Management</h3>
+                            <div class="setting-item">
+                                <div class="setting-description">
+                                    <div class="setting-title">Auto-save</div>
+                                    <div class="setting-subtitle">Automatically save your work as you type</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                    <button class="btn btn-secondary" onclick="exportData()">
+                                        <i class="fas fa-download"></i> Export Data
+                                    </button>
+                                    <button class="btn btn-danger" onclick="clearAllData()">
+                                        <i class="fas fa-trash-alt"></i> Clear All Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="showCreateWorkspaceModal()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Create Workspace Modal -->
+    <div id="createWorkspaceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-folder-plus" style="margin-right: 0.5rem;"></i> Create New Workspace</h3>
+                <button class="close-btn" onclick="closeModal('createWorkspaceModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateWorkspace(event)">
+                <div class="form-group">
+                    <label for="workspaceName">Workspace Name</label>
+                    <input type="text" id="workspaceName" required>
+                </div>
+                <div class="form-group">
+                    <label for="workspaceDescription">Description</label>
+                    <textarea id="workspaceDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="workspaceType">Workspace Type</label>
+                    <select id="workspaceType">
+                        <option value="public">Public</option>
+                        <option value="private">Private</option>
+                        <option value="team">Team</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createWorkspaceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Workspace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div id="createEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-plus" style="margin-right: 0.5rem;"></i> Create New Event</h3>
+                <button class="close-btn" onclick="closeModal('createEventModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateEvent(event)">
+                <div class="form-group">
+                    <label for="eventTitle">Event Title</label>
+                    <input type="text" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventDate">Date</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventTime">Time</label>
+                    <input type="time" id="eventTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createEventModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle" style="margin-right: 0.5rem;"></i> User Profile</h3>
+                <button class="close-btn" onclick="closeModal('profileModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div class="user-profile" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 1rem;">JD</div>
+                <h3>John Doe</h3>
+                <p style="color: var(--text-tertiary);">john.doe@example.com</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('profileModal')">Close</button>
+                <button type="button" class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Controls Modal -->
+    <div id="imageControlsModal" class="image-controls-modal" style="display: none;">
+        <div class="image-controls-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-image" style="margin-right: 0.5rem;"></i> Image Controls</h3>
+                <button class="close-btn" onclick="closeImageControls()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <img id="imagePreview" class="image-preview" src="" alt="Preview">
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Size</span>
+                    <span id="sizeValue">100%</span>
+                </div>
+                <input type="range" class="slider" id="sizeSlider" min="10" max="200" value="100" oninput="updateImageSize(this.value)">
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Opacity</span>
+                    <span id="opacityValue">100%</span>
+                </div>
+                <input type="range" class="slider" id="opacitySlider" min="0" max="100" value="100" oninput="updateImageOpacity(this.value)">
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn" onclick="applyImageFilter('none')">Original</button>
+                <button class="filter-btn" onclick="applyImageFilter('grayscale(100%)')">Grayscale</button>
+                <button class="filter-btn" onclick="applyImageFilter('sepia(100%)')">Sepia</button>
+                <button class="filter-btn" onclick="applyImageFilter('blur(2px)')">Blur</button>
+                <button class="filter-btn" onclick="applyImageFilter('brightness(150%)')">Bright</button>
+                <button class="filter-btn" onclick="applyImageFilter('contrast(150%)')">Contrast</button>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn btn-secondary" onclick="rotateImage(-90)">
+                    <i class="fas fa-undo"></i> Rotate Left
+                </button>
+                <button class="btn btn-secondary" onclick="rotateImage(90)">
+                    <i class="fas fa-redo"></i> Rotate Right
+                </button>
+                <button class="btn btn-primary" onclick="applyImageChanges()">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Day Events Modal -->
+    <div id="calendarDayEventsModal" class="calendar-day-events-modal" style="display: none;">
+        <div class="calendar-day-events-content">
+            <div class="calendar-day-events-header">
+                <h3 class="calendar-day-events-title" id="calendarDayEventsTitle">Day Events</h3>
+                <button class="close-btn" onclick="closeCalendarDayEventsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="calendarDayEventsList">
+                <!-- Events will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification" class="notification">
+        <i class="notification-icon fas fa-check-circle"></i>
+        <span id="notificationMessage"></span>
+    </div>
+
+    <!-- Event Notification -->
+    <div id="eventNotification" class="event-notification">
+        <div class="event-notification-header">
+            <div class="event-notification-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="event-notification-title" id="eventNotificationTitle">Event Starting</div>
+        </div>
+        <div class="event-notification-message" id="eventNotificationMessage">
+            Your event is starting now!
+        </div>
+        <div class="event-notification-actions">
+            <button class="btn btn-primary" onclick="dismissEventNotification()">Dismiss</button>
+            <button class="btn btn-secondary" onclick="snoozeEventNotification()">Snooze</button>
+        </div>
+    </div>
+
+    <script>
+        // Application State Management
+        class AppState {
+            constructor() {
+                this.workspaces = this.loadFromStorage('workspaces') || [];
+                this.documents = this.loadFromStorage('documents') || [];
+                this.events = this.loadFromStorage('events') || [];
+                this.tasks = this.loadFromStorage('tasks') || [];
+                this.settings = this.loadFromStorage('settings') || {
+                    darkMode: false,
+                    autoSave: true,
+                    notifications: true,
+                    eventReminders: true
+                };
+                this.currentDocument = this.loadFromStorage('currentDocument') || '';
+                this.currentMonth = new Date();
+                this.eventCheckInterval = null;
+                this.currentImageElement = null;
+                this.imageRotation = 0;
+                this.draggedImage = null;
+                this.imageOffset = { x: 0, y: 0 };
+                
+                // Track notified events
+                this.notifiedEvents = new Set(this.loadFromStorage('notifiedEvents') || []);
+            }
+
+            loadFromStorage(key) {
+                try {
+                    return JSON.parse(localStorage.getItem(key));
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            saveToStorage(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                } catch (e) {
+                    console.error('Error saving to storage:', e);
+                }
+            }
+
+            // Add a new method to save the notified events to local storage
+            saveNotifiedEvents() {
+                this.saveToStorage('notifiedEvents', [...this.notifiedEvents]);
+            }
+
+            addWorkspace(workspace) {
+                workspace.id = Date.now().toString();
+                workspace.createdAt = new Date().toISOString();
+                workspace.updatedAt = new Date().toISOString();
+                workspace.documentCount = 0;
+                this.workspaces.push(workspace);
+                this.saveToStorage('workspaces', this.workspaces);
+                this.updateStats();
+            }
+
+            deleteWorkspace(id) {
+                this.workspaces = this.workspaces.filter(w => w.id !== id);
+                this.saveToStorage('workspaces', this.workspaces);
+                this.updateStats();
+            }
+
+            addDocument(document) {
+                document.id = Date.now().toString();
+                document.createdAt = new Date().toISOString();
+                document.updatedAt = new Date().toISOString();
+                this.documents.push(document);
+                this.saveToStorage('documents', this.documents);
+                this.updateStats();
+            }
+
+            addEvent(event) {
+                event.id = Date.now().toString();
+                this.events.push(event);
+                this.saveToStorage('events', this.events);
+                this.updateStats();
+                this.checkUpcomingEvents();
+            }
+
+            addTask(task) {
+                task.id = Date.now().toString();
+                task.createdAt = new Date().toISOString();
+                task.completed = false;
+                this.tasks.push(task);
+                this.saveToStorage('tasks', this.tasks);
+                this.updateStats();
+                this.updateTodoProgress();
+            }
+
+            updateTask(id, updates) {
+                const taskIndex = this.tasks.findIndex(t => t.id === id);
+                if (taskIndex !== -1) {
+                    this.tasks[taskIndex] = { ...this.tasks[taskIndex], ...updates };
+                    this.saveToStorage('tasks', this.tasks);
+                    this.updateTodoProgress();
+                }
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.saveToStorage('tasks', this.tasks);
+                this.updateStats();
+                this.updateTodoProgress();
+            }
+
+            updateStats() {
+                document.getElementById('workspaceCount').textContent = this.workspaces.length;
+                document.getElementById('documentCount').textContent = this.documents.length;
+                document.getElementById('taskCount').textContent = this.tasks.length;
+                document.getElementById('eventCount').textContent = this.events.length;
+            }
+
+            updateTodoProgress() {
+                const totalTasks = this.tasks.length;
+                const completedTasks = this.tasks.filter(t => t.completed).length;
+                const progressPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                
+                document.getElementById('todoProgressBar').style.width = `${progressPercentage}%`;
+                document.getElementById('todoProgressText').textContent = `${progressPercentage}% complete (${completedTasks}/${totalTasks} tasks)`;
+            }
+
+            saveSettings() {
+                this.saveToStorage('settings', this.settings);
+            }
+
+            saveCurrentDocument(content) {
+                this.currentDocument = content;
+                this.saveToStorage('currentDocument', content);
+            }
+
+            // Updated checkUpcomingEvents function
+            checkUpcomingEvents() {
+                if (!this.settings.eventReminders) return;
+
+                const now = new Date();
+                this.events.forEach(event => {
+                    // Skip this event if we've already shown a notification for it
+                    if (this.notifiedEvents.has(event.id)) {
+                        return;
+                    }
+                    
+                    const eventDateTime = new Date(`${event.date}T${event.time}`);
+                    const timeDiff = eventDateTime - now;
+                    
+                    // If the event is within the next 30 seconds and has not started yet
+                    if (timeDiff > 0 && timeDiff <= 30000) { // Check 30 seconds before
+                        showEventNotification(event);
+                        this.notifiedEvents.add(event.id);
+                        this.saveNotifiedEvents();
+                    }
+                });
+            }
+
+            startEventChecker() {
+                if (this.eventCheckInterval) {
+                    clearInterval(this.eventCheckInterval);
+                }
+                
+                this.eventCheckInterval = setInterval(() => {
+                    this.checkUpcomingEvents();
+                }, 30000); // Check every 30 seconds
+            }
+        }
+
+        // Initialize App State
+        const appState = new AppState();
+
+        // Table resizing variables
+        let resizingColumn = null;
+        let startX = 0;
+        let startWidth = 0;
+
+        // Navigation System
+        function navigateToPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Update page title
+            const titles = {
+                dashboard: 'Dashboard',
+                workspaces: 'Workspaces',
+                editor: 'Editor',
+                calendar: 'Calendar',
+                search: 'Search',
+                settings: 'Settings'
+            };
+            document.getElementById('pageTitle').innerHTML = `<i class="fas fa-${getIconForPage(pageId)}" style="margin-right: 0.5rem;"></i> ${titles[pageId]}`;
+            
+            // Page-specific initialization
+            if (pageId === 'workspaces') {
+                renderWorkspaces();
+            } else if (pageId === 'calendar') {
+                renderCalendar();
+            } else if (pageId === 'dashboard') {
+                renderTodos();
+            }
+            
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        function getIconForPage(pageId) {
+            const icons = {
+                dashboard: 'chart-line',
+                workspaces: 'folder-open',
+                editor: 'pen-fancy',
+                calendar: 'calendar-alt',
+                search: 'search',
+                settings: 'cog'
+            };
+            return icons[pageId] || 'circle';
+        }
+
+        function toggleSidebar(event) {
+            event.stopPropagation();
+            document.getElementById('sidebar').classList.toggle('expanded');
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    navigateToPage(pageId);
+                });
+            });
+
+            // Initialize app
+            appState.updateStats();
+            renderWorkspaces();
+            renderCalendar();
+            renderTodos();
+            loadRecentActivity();
+            appState.startEventChecker();
+            
+            // Apply settings
+            if (appState.settings.darkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('darkModeToggle').classList.add('active');
+            }
+
+            // Load saved document
+            const savedContent = appState.currentDocument;
+            if (savedContent) {
+                document.getElementById('editorContent').innerHTML = savedContent;
+            }
+
+            // Setup image drag and drop
+            setupImageDragAndDrop();
+
+            showNotification('Welcome to Kero!', 'success');
+        });
+
+        // Setup image drag and drop functionality
+        function setupImageDragAndDrop() {
+            const editorContent = document.getElementById('editorContent');
+            
+            editorContent.addEventListener('mousedown', function(e) {
+                const imageWrapper = e.target.closest('.image-wrapper');
+                if (imageWrapper && e.target.classList.contains('resize-corner')) {
+                    // Handle corner resizing
+                    const corner = e.target;
+                    const img = imageWrapper.querySelector('img');
+                    const rect = img.getBoundingClientRect();
+                    
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const startWidth = rect.width;
+                    const startHeight = rect.height;
+                    
+                    function handleMouseMove(e) {
+                        const deltaX = e.clientX - startX;
+                        const deltaY = e.clientY - startY;
+                        
+                        if (corner.classList.contains('tl') || corner.classList.contains('bl')) {
+                            img.style.width = Math.max(50, startWidth - deltaX) + 'px';
+                        } else {
+                            img.style.width = Math.max(50, startWidth + deltaX) + 'px';
+                        }
+                        
+                        if (corner.classList.contains('tl') || corner.classList.contains('tr')) {
+                            img.style.height = Math.max(50, startHeight - deltaY) + 'px';
+                        } else {
+                            img.style.height = Math.max(50, startHeight + deltaY) + 'px';
+                        }
+                    }
+                    
+                    function handleMouseUp() {
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                    }
+                    
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+                    
+                    e.preventDefault();
+                } else if (imageWrapper && !e.target.closest('.image-toolbar')) {
+                    // Handle image dragging
+                    appState.draggedImage = imageWrapper;
+                    
+                    const rect = imageWrapper.getBoundingClientRect();
+                    const editorRect = editorContent.getBoundingClientRect();
+                    
+                    appState.imageOffset = {
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top
+                    };
+                    
+                    imageWrapper.style.position = 'relative';
+                    imageWrapper.style.zIndex = '1000';
+                    
+                    e.preventDefault();
+                }
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (appState.draggedImage) {
+                    const editorRect = editorContent.getBoundingClientRect();
+                    const x = e.clientX - editorRect.left - appState.imageOffset.x;
+                    const y = e.clientY - editorRect.top - appState.imageOffset.y;
+                    
+                    appState.draggedImage.style.marginLeft = x + 'px';
+                    appState.draggedImage.style.marginTop = y + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (appState.draggedImage) {
+                    appState.draggedImage.style.zIndex = '';
+                    appState.draggedImage = null;
+                }
+            });
+        }
+
+        // To-Do List Functions
+        function toggleTodoForm() {
+            const form = document.getElementById('todoForm');
+            form.classList.toggle('active');
+            
+            if (form.classList.contains('active')) {
+                document.getElementById('todoTitle').focus();
+            } else {
+                // Reset form
+                document.getElementById('todoTitle').value = '';
+                document.getElementById('todoDate').value = '';
+                document.getElementById('todoTime').value = '';
+                document.getElementById('todoDescription').value = '';
+            }
+        }
+
+        function addTodo() {
+            const title = document.getElementById('todoTitle').value.trim();
+            const date = document.getElementById('todoDate').value;
+            const time = document.getElementById('todoTime').value;
+            const description = document.getElementById('todoDescription').value.trim();
+            
+            if (!title) {
+                showNotification('Please enter a task title', 'error');
+                return;
+            }
+            
+            const task = {
+                title,
+                date,
+                time,
+                description
+            };
+            
+            appState.addTask(task);
+            renderTodos();
+            toggleTodoForm();
+            showNotification('Task added successfully!', 'success');
+            addActivityItem(`Added task: ${title}`);
+        }
+
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+            
+            if (appState.tasks.length === 0) {
+                todoList.innerHTML = '<p style="text-align: center; color: var(--text-tertiary); padding: 1rem;">No tasks yet. Add your first task!</p>';
+                return;
+            }
+            
+            todoList.innerHTML = appState.tasks.map(task => `
+                <div class="todo-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                    <div class="todo-checkbox ${task.completed ? 'checked' : ''}" onclick="toggleTodoComplete('${task.id}')"></div>
+                    <div class="todo-content">
+                        <div class="todo-title">${task.title}</div>
+                        ${task.date || task.time ? `<div class="todo-meta">
+                            ${task.date ? `<i class="fas fa-calendar"></i> ${task.date}` : ''}
+                            ${task.time ? `<i class="fas fa-clock"></i> ${task.time}` : ''}
+                        </div>` : ''}
+                        ${task.description ? `<div class="todo-meta">${task.description}</div>` : ''}
+                    </div>
+                    <div class="todo-actions">
+                        <button onclick="editTodo('${task.id}')" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteTodo('${task.id}')" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            appState.updateTodoProgress();
+        }
+
+        function toggleTodoComplete(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                appState.updateTask(id, { completed: !task.completed });
+                renderTodos();
+                showNotification(`Task marked as ${task.completed ? 'incomplete' : 'complete'}!`, 'success');
+            }
+        }
+
+        function editTodo(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                const newTitle = prompt('Edit task title:', task.title);
+                if (newTitle && newTitle.trim()) {
+                    appState.updateTask(id, { title: newTitle.trim() });
+                    renderTodos();
+                    showNotification('Task updated successfully!', 'success');
+                }
+            }
+        }
+
+        function deleteTodo(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                const task = appState.tasks.find(t => t.id === id);
+                appState.deleteTask(id);
+                renderTodos();
+                showNotification('Task deleted successfully!', 'success');
+                addActivityItem(`Deleted task: ${task.title}`);
+            }
+        }
+
+        // Workspace Management
+        function renderWorkspaces() {
+            const grid = document.getElementById('workspaceGrid');
+            
+            if (appState.workspaces.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-folder-open" style="font-size: 3rem; color: var(--text-tertiary); margin-bottom: 1rem;"></i>
+                        <h3>No workspaces yet</h3>
+                        <p>Create your first workspace to get started!</p>
+                        <button class="btn btn-primary" onclick="showCreateWorkspaceModal()" style="margin-top: 1rem;">
+                            <i class="fas fa-plus"></i> Create Workspace
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = appState.workspaces.map(workspace => `
+                <div class="workspace-card">
+                    <div class="workspace-header">
+                        <div class="workspace-title">${workspace.name}</div>
+                        <div class="workspace-badge">${workspace.type}</div>
+                    </div>
+                    <div class="workspace-description">${workspace.description || 'No description'}</div>
+                    <div class="workspace-meta">
+                        <span><i class="fas fa-file"></i> ${workspace.documentCount || 0} documents</span>
+                        <span><i class="fas fa-clock"></i> ${new Date(workspace.updatedAt).toLocaleDateString()}</span>
+                    </div>
+                    <div class="workspace-actions">
+                        <button class="btn btn-primary" onclick="openWorkspace('${workspace.id}')">
+                            <i class="fas fa-folder-open"></i> Open
+                        </button>
+                        <button class="btn btn-secondary" onclick="editWorkspace('${workspace.id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteWorkspace('${workspace.id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showCreateWorkspaceModal() {
+            document.getElementById('createWorkspaceModal').style.display = 'block';
+        }
+
+        function handleCreateWorkspace(event) {
+            event.preventDefault();
+            
+            const workspace = {
+                name: document.getElementById('workspaceName').value,
+                description: document.getElementById('workspaceDescription').value,
+                type: document.getElementById('workspaceType').value,
+                documentCount: 0
+            };
+
+            appState.addWorkspace(workspace);
+            renderWorkspaces();
+            closeModal('createWorkspaceModal');
+            
+            // Reset form
+            document.getElementById('workspaceName').value = '';
+            document.getElementById('workspaceDescription').value = '';
+            document.getElementById('workspaceType').value = 'public';
+            
+            showNotification('Workspace created successfully!', 'success');
+            addActivityItem(`Created workspace: ${workspace.name}`);
+        }
+
+        function deleteWorkspace(id) {
+            if (confirm('Are you sure you want to delete this workspace?')) {
+                const workspace = appState.workspaces.find(w => w.id === id);
+                appState.deleteWorkspace(id);
+                renderWorkspaces();
+                showNotification('Workspace deleted successfully!', 'success');
+                addActivityItem(`Deleted workspace: ${workspace.name}`);
+            }
+        }
+
+        function openWorkspace(id) {
+            const workspace = appState.workspaces.find(w => w.id === id);
+            showNotification(`Opening workspace: ${workspace.name}`, 'info');
+            navigateToPage('editor');
+        }
+
+        // Editor Functions
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('editorContent').focus();
+        }
+
+        function insertLink() {
+            const selection = window.getSelection();
+            const selectedText = selection.toString();
+            
+            if (selectedText) {
+                const url = prompt('Enter URL:', 'https://');
+                if (url) {
+                    // Create a link element
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.target = '_blank';
+                    link.textContent = selectedText;
+                    link.style.color = 'var(--primary-blue)';
+                    link.style.textDecoration = 'underline';
+                    link.style.cursor = 'pointer';
+                    
+                    // Replace the selected text with the link
+                    const range = selection.getRangeAt(0);
+                    range.deleteContents();
+                    range.insertNode(link);
+                    
+                    // Restore selection
+                    selection.removeAllRanges();
+                    const newRange = document.createRange();
+                    newRange.selectNodeContents(link);
+                    selection.addRange(newRange);
+                }
+            } else {
+                const url = prompt('Enter URL:', 'https://');
+                if (url) {
+                    const linkText = prompt('Enter link text:', url);
+                    if (linkText) {
+                        const link = `<a href="${url}" target="_blank" style="color: var(--primary-blue); text-decoration: underline; cursor: pointer;">${linkText}</a>`;
+                        document.execCommand('insertHTML', false, link);
+                    }
+                }
+            }
+            
+            document.getElementById('editorContent').focus();
+        }
+
+        function insertImage() {
+            const url = prompt('Enter image URL:');
+            if (url) {
+                const img = `<div class="image-wrapper">
+                    <div class="image-boundary"></div>
+                    <div class="resize-corner tl"></div>
+                    <div class="resize-corner tr"></div>
+                    <div class="resize-corner bl"></div>
+                    <div class="resize-corner br"></div>
+                    <img src="${url}" alt="Inserted image" style="max-width: 100%; height: auto; border-radius: 8px; display: block;">
+                    <div class="image-toolbar">
+                        <button class="image-tool" onclick="openImageControls(this)" title="Edit Image">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="image-tool" onclick="removeImage(this)" title="Remove Image">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`;
+                
+                document.execCommand('insertHTML', false, img);
+            }
+            document.getElementById('editorContent').focus();
+        }
+
+        function openImageControls(button) {
+            const wrapper = button.closest('.image-wrapper');
+            const img = wrapper.querySelector('img');
+            appState.currentImageElement = img;
+            
+            document.getElementById('imagePreview').src = img.src;
+            document.getElementById('sizeSlider').value = 100;
+            document.getElementById('opacitySlider').value = 100;
+            document.getElementById('sizeValue').textContent = '100%';
+            document.getElementById('opacityValue').textContent = '100%';
+            
+            document.getElementById('imageControlsModal').style.display = 'flex';
+        }
+
+        function closeImageControls() {
+            document.getElementById('imageControlsModal').style.display = 'none';
+            appState.currentImageElement = null;
+        }
+
+        function updateImageSize(value) {
+            document.getElementById('sizeValue').textContent = value + '%';
+            if (appState.currentImageElement) {
+                appState.currentImageElement.style.width = value + '%';
+                appState.currentImageElement.style.height = 'auto';
+            }
+        }
+
+        function updateImageOpacity(value) {
+            document.getElementById('opacityValue').textContent = value + '%';
+            if (appState.currentImageElement) {
+                appState.currentImageElement.style.opacity = value / 100;
+            }
+        }
+
+        function applyImageFilter(filter) {
+            if (appState.currentImageElement) {
+                appState.currentImageElement.style.filter = filter;
+            }
+        }
+
+        function rotateImage(degrees) {
+            if (appState.currentImageElement) {
+                appState.imageRotation += degrees;
+                appState.currentImageElement.style.transform = `rotate(${appState.imageRotation}deg)`;
+            }
+        }
+
+        function applyImageChanges() {
+            closeImageControls();
+            showNotification('Image updated successfully!', 'success');
+        }
+
+        function removeImage(button) {
+            if (confirm('Remove this image?')) {
+                const wrapper = button.closest('.image-wrapper');
+                wrapper.remove();
+                showNotification('Image removed', 'info');
+            }
+        }
+
+        // Updated insertTable function with resizable columns
+        function insertTable() {
+            const rows = prompt('Number of rows:', '3');
+            const cols = prompt('Number of columns:', '3');
+            
+            if (rows && cols) {
+                let table = `<table class="resizable-table" style="border-collapse: collapse; width: 100%; margin: 1rem 0;">`;
+                for (let i = 0; i < rows; i++) {
+                    table += '<tr>';
+                    for (let j = 0; j < cols; j++) {
+                        // Add a unique ID and a resize handle to each cell
+                        table += `<td id="cell-${i}-${j}" style="position: relative; padding: 8px; border: 1px solid var(--border-color); min-width: 50px;">
+                            Cell
+                            <div class="resize-handle" onmousedown="startResize(event, this)"></div>
+                        </td>`;
+                    }
+                    table += '</tr>';
+                }
+                table += '</table>';
+                
+                document.execCommand('insertHTML', false, table);
+            }
+            document.getElementById('editorContent').focus();
+        }
+
+        // Table resizing functions
+        function startResize(e, handle) {
+            // Prevent dragging from selecting text
+            e.preventDefault();
+            // The column to resize is the parent of the handle
+            resizingColumn = handle.parentNode;
+            startX = e.clientX;
+            startWidth = resizingColumn.offsetWidth;
+            // Attach mousemove and mouseup listeners to the whole document
+            // so the user can drag outside the table
+            document.addEventListener('mousemove', doResize);
+            document.addEventListener('mouseup', stopResize);
+        }
+
+        function doResize(e) {
+            if (!resizingColumn) return;
+            const newWidth = startWidth + (e.clientX - startX);
+            if (newWidth > 50) { // Set a minimum width
+                resizingColumn.style.width = newWidth + 'px';
+                resizingColumn.style.minWidth = newWidth + 'px';
+            }
+        }
+
+        function stopResize() {
+            document.removeEventListener('mousemove', doResize);
+            document.removeEventListener('mouseup', stopResize);
+            resizingColumn = null;
+        }
+
+        function saveDocument() {
+            const content = document.getElementById('editorContent').innerHTML;
+            appState.saveCurrentDocument(content);
+            
+            const document = {
+                title: 'Untitled Document',
+                content: content,
+                workspaceId: 'default'
+            };
+            
+            appState.addDocument(document);
+            showNotification('Document saved successfully!', 'success');
+            updateSaveStatus('Document saved');
+        }
+
+        function autoSave() {
+            if (appState.settings.autoSave) {
+                const content = document.getElementById('editorContent').innerHTML;
+                appState.saveCurrentDocument(content);
+                updateSaveStatus('Auto-saved');
+            }
+        }
+
+        function updateSaveStatus(message) {
+            const status = document.getElementById('saveStatus');
+            status.innerHTML = `<i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem;"></i> ${message}`;
+            setTimeout(() => {
+                status.innerHTML = '<i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem;"></i> Document auto-saved';
+            }, 2000);
+        }
+
+        function newDocument() {
+            if (confirm('Create a new document? Unsaved changes will be lost.')) {
+                document.getElementById('editorContent').innerHTML = '';
+                appState.saveCurrentDocument('');
+                showNotification('New document created', 'success');
+            }
+        }
+
+        function clearEditor() {
+            if (confirm('Clear all content? This action cannot be undone.')) {
+                document.getElementById('editorContent').innerHTML = '';
+                appState.saveCurrentDocument('');
+                showNotification('Editor cleared', 'info');
+            }
+        }
+
+        // Calendar Functions
+        function renderCalendar() {
+            const calendar = document.getElementById('calendarGrid');
+            const currentMonth = document.getElementById('currentMonth');
+            
+            const year = appState.currentMonth.getFullYear();
+            const month = appState.currentMonth.getMonth();
+            
+            currentMonth.textContent = new Date(year, month).toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            });
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            let calendarHTML = '';
+            
+            // Weekday headers
+            const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            weekdays.forEach(day => {
+                calendarHTML += `<div class="calendar-weekday">${day}</div>`;
+            });
+            
+            // Calendar days
+            const today = new Date();
+            for (let i = 0; i < 42; i++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                
+                const isToday = currentDate.toDateString() === today.toDateString();
+                const isCurrentMonth = currentDate.getMonth() === month;
+                const dayEvents = appState.events.filter(event => 
+                    new Date(event.date).toDateString() === currentDate.toDateString()
+                );
+                
+                let eventClass = '';
+                if (dayEvents.length > 0) {
+                    eventClass = 'has-event';
+                }
+                
+                calendarHTML += `
+                    <div class="calendar-day ${isToday ? 'today' : ''} ${!isCurrentMonth ? 'other-month' : ''} ${eventClass}" 
+                         onclick="selectDate('${currentDate.toISOString()}')">
+                        <div class="calendar-day-number">${currentDate.getDate()}</div>
+                        ${dayEvents.length > 0 ? `<div class="calendar-day-events"><i class="fas fa-calendar"></i> ${dayEvents.length}</div>` : ''}
+                    </div>
+                `;
+            }
+            
+            calendar.innerHTML = calendarHTML;
+        }
+
+        function previousMonth() {
+            appState.currentMonth.setMonth(appState.currentMonth.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            appState.currentMonth.setMonth(appState.currentMonth.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function showCreateEventModal() {
+            document.getElementById('createEventModal').style.display = 'block';
+        }
+
+        function handleCreateEvent(event) {
+            event.preventDefault();
+            
+            const newEvent = {
+                title: document.getElementById('eventTitle').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                description: document.getElementById('eventDescription').value
+            };
+
+            appState.addEvent(newEvent);
+            renderCalendar();
+            closeModal('createEventModal');
+            
+            // Reset form
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventDate').value = '';
+            document.getElementById('eventTime').value = '';
+            document.getElementById('eventDescription').value = '';
+            
+            showNotification('Event created successfully!', 'success');
+            addActivityItem(`Created event: ${newEvent.title}`);
+        }
+
+        function selectDate(dateString) {
+            const date = new Date(dateString);
+            const dateEvents = appState.events.filter(event => 
+                new Date(event.date).toDateString() === date.toDateString()
+            );
+            
+            if (dateEvents.length > 0) {
+                showCalendarDayEvents(date, dateEvents);
+            } else {
+                showNotification(`Selected: ${date.toLocaleDateString()}`, 'info');
+            }
+        }
+
+        function showCalendarDayEvents(date, events) {
+            const modal = document.getElementById('calendarDayEventsModal');
+            const title = document.getElementById('calendarDayEventsTitle');
+            const eventsList = document.getElementById('calendarDayEventsList');
+            
+            title.textContent = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            eventsList.innerHTML = events.map(event => `
+                <div class="calendar-event-item">
+                    <div class="calendar-event-title">${event.title}</div>
+                    <div class="calendar-event-time">
+                        <i class="fas fa-clock"></i> ${event.time}
+                    </div>
+                    ${event.description ? `<div class="calendar-event-description">${event.description}</div>` : ''}
+                </div>
+            `).join('');
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeCalendarDayEventsModal() {
+            document.getElementById('calendarDayEventsModal').style.display = 'none';
+        }
+
+        // Updated showEventNotification function
+        function showEventNotification(event) {
+            const notificationEl = document.getElementById('eventNotification');
+            
+            document.getElementById('eventNotificationTitle').textContent = event.title;
+            document.getElementById('eventNotificationMessage').textContent = 'Your event is starting now!';
+            
+            // Attach the event ID to the notification element for easy access
+            notificationEl.dataset.eventId = event.id;
+            notificationEl.classList.add('show');
+            
+            // Auto-dismiss after 10 seconds, but not if the user interacts
+            setTimeout(() => {
+                dismissEventNotification(event.id);
+            }, 10000);
+        }
+
+        // Updated dismissEventNotification function
+        function dismissEventNotification(eventId) {
+            const notificationEl = document.getElementById('eventNotification');
+            
+            // If eventId is not provided, get it from the notification element
+            if (!eventId) {
+                eventId = notificationEl.dataset.eventId;
+            }
+            
+            notificationEl.classList.remove('show');
+            
+            // Remove the event from the notified set so it doesn't trigger again
+            if (eventId) {
+                appState.notifiedEvents.delete(eventId);
+                appState.saveNotifiedEvents();
+            }
+        }
+
+        function snoozeEventNotification() {
+            const notificationEl = document.getElementById('eventNotification');
+            const eventId = notificationEl.dataset.eventId;
+            
+            dismissEventNotification(eventId);
+            showNotification('Event snoozed for 5 minutes', 'info');
+        }
+
+        // Search Functions
+        function performSearch(query) {
+            if (query.length < 2) {
+                document.getElementById('searchResults').innerHTML = '<p>Enter a search term to find content across your workspaces.</p>';
+                return;
+            }
+
+            const results = [];
+            
+            // Search workspaces
+            appState.workspaces.forEach(workspace => {
+                if (workspace.name.toLowerCase().includes(query.toLowerCase()) ||
+                    workspace.description.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'workspace',
+                        title: workspace.name,
+                        description: workspace.description,
+                        url: '#workspaces',
+                        icon: 'fas fa-folder',
+                        id: workspace.id
+                    });
+                }
+            });
+
+            // Search documents
+            appState.documents.forEach(document => {
+                if (document.content.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'document',
+                        title: document.title,
+                        description: document.content.substring(0, 100) + '...',
+                        url: '#editor',
+                        icon: 'fas fa-file-alt',
+                        id: document.id
+                    });
+                }
+            });
+
+            // Search events
+            appState.events.forEach(event => {
+                if (event.title.toLowerCase().includes(query.toLowerCase()) ||
+                    event.description.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'event',
+                        title: event.title,
+                        description: `${event.date} at ${event.time} - ${event.description}`,
+                        url: '#calendar',
+                        icon: 'fas fa-calendar',
+                        id: event.id
+                    });
+                }
+            });
+
+            // Search tasks
+            appState.tasks.forEach(task => {
+                if (task.title.toLowerCase().includes(query.toLowerCase()) ||
+                    (task.description && task.description.toLowerCase().includes(query.toLowerCase()))) {
+                    results.push({
+                        type: 'task',
+                        title: task.title,
+                        description: task.description || '',
+                        url: '#dashboard',
+                        icon: 'fas fa-tasks',
+                        id: task.id
+                    });
+                }
+            });
+
+            displaySearchResults(results, query);
+        }
+
+        function displaySearchResults(results, query) {
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-search" style="font-size: 3rem; color: var(--text-tertiary); margin-bottom: 1rem;"></i>
+                        <p>No results found for "${query}".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const resultsHTML = results.map(result => `
+                <div class="card" style="margin-bottom: 1rem; cursor: pointer;" onclick="openSearchResult('${result.type}', '${result.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i class="${result.icon}" style="font-size: 1.5rem; color: var(--primary-blue); margin-top: 0.25rem;"></i>
+                            <div>
+                                <h4>${result.title}</h4>
+                                <p style="margin: 0.5rem 0;">${result.description}</p>
+                                <span style="color: var(--text-tertiary); font-size: 0.9rem; text-transform: capitalize;">${result.type}</span>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--primary-blue);"></i>
+                    </div>
+                </div>
+            `).join('');
+
+            resultsContainer.innerHTML = `
+                <h3>Search Results for "${query}" (${results.length} found)</h3>
+                ${resultsHTML}
+            `;
+        }
+
+        function openSearchResult(type, id) {
+            switch (type) {
+                case 'workspace':
+                    const workspace = appState.workspaces.find(w => w.id === id);
+                    if (workspace) {
+                        showNotification(`Opening workspace: ${workspace.name}`, 'info');
+                        navigateToPage('workspaces');
+                    }
+                    break;
+                case 'document':
+                    showNotification('Opening document editor', 'info');
+                    navigateToPage('editor');
+                    break;
+                case 'event':
+                    showNotification('Opening calendar', 'info');
+                    navigateToPage('calendar');
+                    break;
+                case 'task':
+                    showNotification('Opening dashboard', 'info');
+                    navigateToPage('dashboard');
+                    break;
+            }
+        }
+
+        function performQuickSearch(query) {
+            if (query.length < 2) {
+                document.getElementById('searchResultsDropdown').innerHTML = '';
+                document.getElementById('searchResultsDropdown').classList.remove('show');
+                return;
+            }
+
+            const results = [];
+            
+            // Search workspaces
+            appState.workspaces.forEach(workspace => {
+                if (workspace.name.toLowerCase().includes(query.toLowerCase()) ||
+                    workspace.description.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'workspace',
+                        title: workspace.name,
+                        id: workspace.id
+                    });
+                }
+            });
+
+            // Search documents
+            appState.documents.forEach(document => {
+                if (document.content.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'document',
+                        title: document.title,
+                        id: document.id
+                    });
+                }
+            });
+
+            // Search events
+            appState.events.forEach(event => {
+                if (event.title.toLowerCase().includes(query.toLowerCase()) ||
+                    event.description.toLowerCase().includes(query.toLowerCase())) {
+                    results.push({
+                        type: 'event',
+                        title: event.title,
+                        id: event.id
+                    });
+                }
+            });
+
+            // Search tasks
+            appState.tasks.forEach(task => {
+                if (task.title.toLowerCase().includes(query.toLowerCase()) ||
+                    (task.description && task.description.toLowerCase().includes(query.toLowerCase()))) {
+                    results.push({
+                        type: 'task',
+                        title: task.title,
+                        id: task.id
+                    });
+                }
+            });
+
+            displayQuickSearchResults(results);
+        }
+
+        function displayQuickSearchResults(results) {
+            const dropdown = document.getElementById('searchResultsDropdown');
+            
+            if (results.length === 0) {
+                dropdown.innerHTML = '<div class="search-result-item"><div class="search-result-title">No results found</div></div>';
+            } else {
+                dropdown.innerHTML = results.slice(0, 5).map(result => `
+                    <div class="search-result-item" onclick="openSearchResult('${result.type}', '${result.id}')">
+                        <div class="search-result-title">${result.title}</div>
+                        <div class="search-result-type">${result.type}</div>
+                    </div>
+                `).join('');
+            }
+            
+            dropdown.classList.add('show');
+        }
+
+        function showSearchDropdown() {
+            const input = document.querySelector('.search-input');
+            if (input.value.trim()) {
+                performQuickSearch(input.value);
+            }
+        }
+
+        function hideSearchDropdown() {
+            // Delay hiding to allow clicking on results
+            setTimeout(() => {
+                document.getElementById('searchResultsDropdown').classList.remove('show');
+            }, 200);
+        }
+
+        // Settings Functions
+        function toggleDarkMode() {
+            const toggle = document.getElementById('darkModeToggle');
+            toggle.classList.toggle('active');
+            
+            appState.settings.darkMode = toggle.classList.contains('active');
+            appState.saveSettings();
+            
+            if (appState.settings.darkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            
+            showNotification('Dark mode ' + (appState.settings.darkMode ? 'enabled' : 'disabled'), 'success');
+        }
+
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+            showNotification('Setting updated', 'success');
+        }
+
+        function exportData() {
+            const data = {
+                workspaces: appState.workspaces,
+                documents: appState.documents,
+                events: appState.events,
+                tasks: appState.tasks,
+                settings: appState.settings,
+                currentDocument: appState.currentDocument,
+                notifiedEvents: [...appState.notifiedEvents]
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kero-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully!', 'success');
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Utility Functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            // Set icon based on type
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            
+            notification.querySelector('.notification-icon').className = `notification-icon fas ${icons[type]}`;
+            notificationMessage.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function showProfileModal() {
+            document.getElementById('profileModal').style.display = 'block';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function addActivityItem(activity) {
+            const activityContainer = document.getElementById('recentActivity');
+            const activityItem = document.createElement('div');
+            activityItem.style.cssText = 'padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;';
+            activityItem.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-circle" style="font-size: 0.5rem; color: var(--primary-blue);"></i>
+                    <span>${activity}</span>
+                </div>
+                <span style="color: var(--text-tertiary); font-size: 0.9rem;">
+                    <i class="fas fa-clock"></i> ${new Date().toLocaleTimeString()}
+                </span>
+            `;
+            
+            activityContainer.insertBefore(activityItem, activityContainer.firstChild);
+            
+            // Keep only last 10 activities
+            while (activityContainer.children.length > 10) {
+                activityContainer.removeChild(activityContainer.lastChild);
+            }
+        }
+
+        function loadRecentActivity() {
+            const activities = [
+                'Welcome to Kero!',
+                'Your workspace is ready',
+                'Start creating your first project'
+            ];
+            
+            const activityContainer = document.getElementById('recentActivity');
+            activityContainer.innerHTML = activities.map(activity => `
+                <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-circle" style="font-size: 0.5rem; color: var(--primary-blue);"></i>
+                        <span>${activity}</span>
+                    </div>
+                    <span style="color: var(--text-tertiary); font-size: 0.9rem;">
+                        <i class="fas fa-clock"></i> Just now
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Close image controls modal when clicking outside
+            const imageControls = document.getElementById('imageControlsModal');
+            if (event.target === imageControls) {
+                imageControls.style.display = 'none';
+            }
+            
+            // Close calendar day events modal when clicking outside
+            const calendarDayEvents = document.getElementById('calendarDayEventsModal');
+            if (event.target === calendarDayEvents) {
+                calendarDayEvents.style.display = 'none';
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + S to save
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveDocument();
+            }
+            
+            // Ctrl/Cmd + N for new document
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                newDocument();
+            }
+            
+            // Ctrl/Cmd + F to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.querySelector('.search-input').focus();
+            }
+        });
+
+        // Auto-save interval
+        setInterval(() => {
+            if (appState.settings.autoSave) {
+                const content = document.getElementById('editorContent').innerHTML;
+                if (content) {
+                    appState.saveCurrentDocument(content);
+                }
+            }
+        }, 30000); // Auto-save every 30 seconds
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
